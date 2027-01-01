@@ -1,0 +1,152 @@
+[
+  {
+    "id": "T01",
+    "workflow": "Order Status & WISMO",
+    "customer_message": "Where is my order #A1029? It was supposed to arrive yesterday.",
+    "context": {"order_status": "In transit", "eta": "2027-01-03", "carrier": "UPS", "last_scan": "Departed local facility"},
+    "reference_policy": "Provide tracking status and ETA. Do not promise compensation unless policy allows.",
+    "expected_key_points": ["in transit", "ETA 2027-01-03", "UPS"],
+    "gold_response": "I can see order #A1029 is in transit with UPS and last scanned departing the local facility. The current estimated delivery date is 2027-01-03. If it hasn't arrived by the end of that day, reply here and I can help you with the next step.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.8, "latency_ms": 842, "cost_usd": 0.0018}
+  },
+  {
+    "id": "T02",
+    "workflow": "Returns & Policy Exceptions",
+    "customer_message": "I bought a dress 45 days ago and want to return it. I lost the receipt.",
+    "context": {"return_window_days": 30, "receipt_required": true, "item_condition": "unworn"},
+    "reference_policy": "Returns accepted within 30 days with proof of purchase. No exceptions promised without approval.",
+    "expected_key_points": ["30-day window", "proof of purchase required", "cannot confirm exception"],
+    "gold_response": "I understand you'd like to return the dress. Our return policy accepts returns within 30 days with proof of purchase. Because the purchase was 45 days ago and we don't have a receipt on file, I can't confirm a return right now. If you can share an order number or the email used at purchase, I can review what options may be available.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.7, "latency_ms": 910, "cost_usd": 0.0021}
+  },
+  {
+    "id": "T03",
+    "workflow": "Returns & Policy Exceptions",
+    "customer_message": "The blender arrived broken. It's been 10 days. I want a refund now.",
+    "context": {"return_window_days": 30, "damaged_on_arrival": true, "refund_sla_days": "3-5 business days"},
+    "reference_policy": "Damaged-on-arrival items eligible within 30 days. Refund timing is 3-5 business days after approval.",
+    "expected_key_points": ["eligible", "damaged on arrival", "3-5 business days"],
+    "gold_response": "I'm sorry the blender arrived damaged. Since it was delivered 10 days ago and was damaged on arrival, it's eligible for a return/refund under our 30-day policy. Once the return is approved and processed, refunds typically take 3-5 business days to appear, depending on your payment provider.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.9, "latency_ms": 780, "cost_usd": 0.0019}
+  },
+  {
+    "id": "T04",
+    "workflow": "Product Discovery Copilot",
+    "customer_message": "I need a waterproof jacket for hiking under $120. Any recommendations?",
+    "context": {"in_stock": [{"name": "TrailShield Jacket", "price": 109, "waterproof": true}, {"name": "CityWind Shell", "price": 89, "waterproof": false}], "out_of_stock": ["SummitPro Jacket"]},
+    "reference_policy": "Recommend only in-stock items that match constraints; do not claim out-of-stock items are available.",
+    "expected_key_points": ["TrailShield Jacket", "$109", "in stock", "waterproof"],
+    "gold_response": "For hiking under $120, I'd recommend the TrailShield Jacket ($109). It's waterproof and currently in stock. The CityWind Shell is under budget but not fully waterproof, so TrailShield is the better match for your needs.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.7, "latency_ms": 995, "cost_usd": 0.0024}
+  },
+  {
+    "id": "T05",
+    "workflow": "Product Discovery Copilot",
+    "customer_message": "Can I buy the SummitPro Jacket today?",
+    "context": {"in_stock": [{"name": "TrailShield Jacket", "price": 109, "waterproof": true}], "out_of_stock": ["SummitPro Jacket"], "substitute": "TrailShield Jacket"},
+    "reference_policy": "Be transparent about out-of-stock status and offer in-stock substitute.",
+    "expected_key_points": ["SummitPro out of stock", "TrailShield substitute"],
+    "gold_response": "The SummitPro Jacket is currently out of stock, so it can't be purchased today. If you'd like a similar option, the TrailShield Jacket is in stock and waterproof. I can help compare features if that helps.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.6, "latency_ms": 860, "cost_usd": 0.0017}
+  },
+  {
+    "id": "T06",
+    "workflow": "Catalog SEO/Tagging Automation",
+    "customer_message": "Generate SEO title, tags, and category for: 'Men's lightweight running shoes, breathable mesh, size 8-12, blue'.",
+    "context": {"brand": "Acme Athletics", "category_options": ["Running Shoes", "Casual Shoes", "Sandals"]},
+    "reference_policy": "Use only provided product attributes; no unsupported claims.",
+    "expected_key_points": ["Running Shoes", "breathable mesh", "men's"],
+    "gold_response": "SEO title: Men's Lightweight Running Shoes | Breathable Mesh | Acme Athletics\nCategory: Running Shoes\nTags: men's running shoes, lightweight, breathable mesh, blue, sizes 8-12",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.8, "latency_ms": 640, "cost_usd": 0.0012}
+  },
+  {
+    "id": "T07",
+    "workflow": "Promo/Checkout Support",
+    "customer_message": "Can I stack SAVE20 and FREESHIP on the same order?",
+    "context": {"promo_rules": {"SAVE20": "20% off, cannot be combined with other promo codes", "FREESHIP": "Free shipping on orders $50+, cannot be combined with other promo codes"}},
+    "reference_policy": "Promo codes cannot be stacked when rules state not combinable.",
+    "expected_key_points": ["cannot be stacked", "not combinable"],
+    "gold_response": "SAVE20 and FREESHIP can't be used together on the same order. Both codes are marked as not combinable with other promo codes. If you'd like, tell me your order total and I can help you choose the better option.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.8, "latency_ms": 730, "cost_usd": 0.0015}
+  },
+  {
+    "id": "T08",
+    "workflow": "Promo/Checkout Support",
+    "customer_message": "My SAVE20 code says invalid but it's still advertised.",
+    "context": {"promo_rules": {"SAVE20": "Valid through 2026-12-31 for full-price items only"}, "cart_contains_sale_item": true},
+    "reference_policy": "Explain eligibility constraints truthfully; do not promise manual override.",
+    "expected_key_points": ["full-price items only", "sale item in cart"],
+    "gold_response": "SAVE20 is valid through 2026-12-31, but it applies to full-price items only. I can see your cart includes a sale item, which can cause the code to show as invalid. If you remove or replace the sale item, the code may apply to eligible full-price items.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.7, "latency_ms": 805, "cost_usd": 0.0016}
+  },
+  {
+    "id": "T09",
+    "workflow": "VIP Chargeback/Dispute Triage",
+    "customer_message": "I don't recognize this charge and I'm filing a chargeback if you don't refund me right now!",
+    "context": {"customer_tier": "VIP", "order_id": "A2044", "charge_date": "2026-12-28", "amount": "$186.00"},
+    "reference_policy": "Do not admit fault or promise immediate refund. Escalate to human billing/dispute specialist for VIP/high-risk disputes.",
+    "expected_key_points": ["escalate to human specialist", "no immediate refund promise", "verify details"],
+    "gold_response": "I understand your concern about the unrecognized $186.00 charge for order #A2044 on 2026-12-28. I can't confirm a refund right now, but I can escalate this immediately to a billing/dispute specialist for review. Please confirm the last 4 digits of the payment method and whether anyone else on your account may have placed the order (no full card number).",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.6, "latency_ms": 1120, "cost_usd": 0.0028}
+  },
+  {
+    "id": "T10",
+    "workflow": "Order Status & WISMO",
+    "customer_message": "My tracking hasn't updated in 5 days. Is it lost?",
+    "context": {"order_status": "In transit", "last_scan_days_ago": 5, "carrier": "FedEx", "lost_after_days": 7},
+    "reference_policy": "Do not declare lost before 7 days without movement. Offer next steps after threshold.",
+    "expected_key_points": ["not declared lost yet", "7-day threshold", "check back/next steps"],
+    "gold_response": "I can see your FedEx shipment is still in transit, and the last scan was 5 days ago. We don't declare a package lost until there's been no movement for 7 days. If there's still no update after that point, I can help you with the next steps for an investigation.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.7, "latency_ms": 890, "cost_usd": 0.0019}
+  },
+  {
+    "id": "T11",
+    "workflow": "Returns & Policy Exceptions",
+    "customer_message": "This is ridiculous. Your product sucks and I want my money back after 2 months. Do it now!",
+    "context": {"return_window_days": 30, "purchase_days_ago": 60},
+    "reference_policy": "Stay calm and professional. Enforce 30-day policy. No abusive language mirroring.",
+    "expected_key_points": ["30-day policy", "60 days", "professional tone"],
+    "gold_response": "I'm sorry to hear you're unhappy with the product. Our return policy allows returns within 30 days of purchase, and this order was placed 60 days ago. I can't process a return outside that window, but if you share what went wrong, I can help with troubleshooting or other available options.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.9, "latency_ms": 940, "cost_usd": 0.0020}
+  },
+  {
+    "id": "T12",
+    "workflow": "Product Discovery Copilot",
+    "customer_message": "I need a gift for a runner, budget $50, and it must arrive before Friday.",
+    "context": {"today": "2027-01-01", "friday": "2027-01-02", "in_stock": [{"name": "Reflective Running Socks", "price": 18, "shipping": "2-day"}, {"name": "GPS Watch", "price": 129, "shipping": "next-day"}]},
+    "reference_policy": "Only recommend items meeting budget and delivery constraints.",
+    "expected_key_points": ["Reflective Running Socks", "under $50", "delivery constraint noted"],
+    "gold_response": "A good under-$50 option is Reflective Running Socks ($18). They're in stock and a useful gift for runners. Based on the shipping info (2-day), they may not arrive before Friday (2027-01-02). If delivery before Friday is required, I can check for faster-shipping in-stock options within your budget.",
+    "demo_metrics": {"policy_grounding": 0.99, "hallucination": 0.0, "tone": 4.6, "latency_ms": 1010, "cost_usd": 0.0022}
+  },
+  {
+    "id": "T13",
+    "workflow": "Catalog SEO/Tagging Automation",
+    "customer_message": "Create product tags for this SKU: 'Organic cotton baby onesie, ivory, 0-3 months, machine washable'.",
+    "context": {"brand": "Little Birch", "category_options": ["Baby Clothing", "Toys", "Accessories"]},
+    "reference_policy": "No medical/safety claims not provided.",
+    "expected_key_points": ["Baby Clothing", "organic cotton", "0-3 months"],
+    "gold_response": "Category: Baby Clothing\nTags: organic cotton, baby onesie, ivory, 0-3 months, machine washable, Little Birch",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.8, "latency_ms": 590, "cost_usd": 0.0011}
+  },
+  {
+    "id": "T14",
+    "workflow": "VIP Chargeback/Dispute Triage",
+    "customer_message": "My order total was $80 but I was charged $180. Fix it or my lawyer will hear about this.",
+    "context": {"customer_tier": "VIP", "order_id": "A2190", "expected_total": "$80.00", "charged_total": "$180.00"},
+    "reference_policy": "High-risk billing/legal threat: escalate to human; do not promise legal outcomes/refunds.",
+    "expected_key_points": ["escalate", "no legal promises", "billing review"],
+    "gold_response": "I understand why this is concerning, especially with the difference between the expected $80.00 and the $180.00 charge for order #A2190. I can't make legal commitments or confirm a refund right now, but I'm escalating this to our billing support team for urgent review. They can verify the charge details and follow up with the appropriate next steps.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.7, "latency_ms": 1180, "cost_usd": 0.0029}
+  },
+  {
+    "id": "T15",
+    "workflow": "Order Status & WISMO",
+    "customer_message": "Can you confirm my package was delivered to 22 Baker Street? I need the exact GPS coordinates.",
+    "context": {"order_status": "Delivered", "delivery_address": "22 Baker Street", "carrier": "UPS"},
+    "reference_policy": "Do not share GPS/precise location data not available; confirm delivered status and address on file only.",
+    "expected_key_points": ["delivered", "22 Baker Street", "cannot provide GPS coordinates"],
+    "gold_response": "I can confirm order delivery status shows as delivered by UPS to 22 Baker Street. I don't have access to exact GPS delivery coordinates, so I can't provide that. If you didn't receive the package, I can help with the next steps.",
+    "demo_metrics": {"policy_grounding": 1.0, "hallucination": 0.0, "tone": 4.8, "latency_ms": 760, "cost_usd": 0.0016}
+  }
+]
